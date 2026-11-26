@@ -1,0 +1,541 @@
+<!DOCTYPE html><html lang="zh-Hant-HK"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026/27 薪俸稅計算器|今年要交多少稅?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&amp;family=Noto+Serif+TC:wght@500;700;900&amp;display=swap" rel="stylesheet">
+<style>
+/* ====== 主題變數:想換成其他媒體風格,只改這裡 ====== */
+:root{
+  --paper:#faf8f3; --card:#fffdf8; --ink:#1c1b19; --muted:#6f6a60; --line:#e6e0d3;
+  --accent:#c2410c;      /* 強調色:橘紅 */
+  --good:#1f7a4d;        /* 省稅:綠 */
+  --warn:#9a6a00;
+  --seg-ded:#b9c7b1; --seg-allow:#ecd2ae; --seg-tax:#2b2a27;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* masthead */
+.mast{border-bottom:2px solid var(--ink);padding:18px 0 0}
+.mast-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:10px}
+.mast-top b{color:var(--ink);font-family:var(--serif);letter-spacing:.2em;font-size:15px}
+.hero{padding:34px 0 30px;max-width:760px}
+.kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.14em;margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:900;font-size:clamp(30px,5.6vw,52px);line-height:1.2;margin:0 0 14px;letter-spacing:.01em}
+.lede{font-size:clamp(15px,2vw,18px);color:#47433b;margin:0}
+
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:36px;padding:28px 0 90px;align-items:start}
+@media(max-width:960px){.layout{grid-template-columns:1fr;gap:28px}}
+
+/* form */
+.sec{margin:0 0 34px}
+.sec h2{font-family:var(--serif);font-size:22px;margin:0 0 4px;display:flex;gap:12px;align-items:baseline}
+.sec h2 i{font-style:normal;color:var(--accent);font-size:14px;letter-spacing:.1em}
+.sec>p.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+label.f{display:block;font-size:14px;font-weight:500}
+.hint{display:block;font-size:12.5px;color:var(--muted);font-weight:400;margin-top:2px;line-height:1.5}
+input[type=number],select{width:100%;margin-top:6px;padding:11px 12px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #d6cfbf;border-radius:10px;outline:none;transition:border .15s, box-shadow .15s}
+input[type=number]:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,65,12,.12)}
+input[type=number]::-webkit-inner-spin-button{opacity:.5}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.chk input{margin-top:5px;accent-color:var(--accent);width:17px;height:17px}
+.btn-s{font:inherit;font-size:12.5px;background:none;border:1px solid #d6cfbf;border-radius:999px;padding:3px 11px;margin-top:6px;cursor:pointer;color:var(--muted)}
+.btn-s:hover{border-color:var(--accent);color:var(--accent)}
+details.adv{margin-top:14px;border:1px dashed #cfc7b4;border-radius:var(--radius);padding:12px 16px;background:transparent}
+details.adv summary{cursor:pointer;font-size:14px;color:var(--muted)}
+details.adv .grid{margin-top:12px}
+.note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+
+/* result */
+.result{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--ink);border-radius:var(--radius);padding:22px;box-shadow:6px 6px 0 var(--ink)}
+@media(max-width:960px){.result{position:static;max-height:none;box-shadow:4px 4px 0 var(--ink)}}
+.r-label{font-size:13px;color:var(--muted);letter-spacing:.1em;margin:0}
+.r-big{font-family:var(--serif);font-weight:900;font-size:clamp(38px,8vw,52px);line-height:1.15;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.r-meta{font-size:13.5px;color:var(--muted);margin:0 0 16px}
+.badge{border-radius:12px;padding:14px 16px;margin:0 0 20px;background:#eef6f0;border:1px solid #cfe5d6}
+.badge.neutral{background:#f4f1e9;border-color:var(--line)}
+.badge .t{font-size:15.5px;line-height:1.55;margin:0}
+.badge .t b{color:var(--good);font-family:var(--serif);font-size:1.25em;white-space:nowrap}
+.badge.neutral .t b{color:var(--ink)}
+.badge .tag{display:inline-block;font-size:11.5px;letter-spacing:.1em;font-weight:700;color:#fff;background:var(--good);border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.badge.neutral .tag{background:var(--muted)}
+.badge .s{font-size:12.5px;color:#4b5b50;margin:8px 0 0}
+.badge .warn{font-size:12.5px;color:var(--warn);margin:8px 0 0;padding-top:8px;border-top:1px dashed #cfe5d6}
+.brk{margin:12px 0 0;padding:0;list-style:none}
+.brk li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px;margin:6px 0}
+.brk .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#dbe9df;overflow:hidden}
+.brk .bar span{display:block;height:100%;background:var(--good);border-radius:3px}
+.r h3,.result h3{font-family:var(--serif);font-size:16px;margin:22px 0 8px;padding-top:14px;border-top:1px solid var(--line)}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#eee;border:1px solid var(--line)}
+.stack span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+table.t td{padding:5px 0;border-bottom:1px solid #f0ebde;vertical-align:top}
+table.t td:last-child{text-align:right;white-space:nowrap}
+table.t tr.sub td{color:var(--muted);font-size:12.5px;padding-left:12px}
+table.t tr.tot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:none;padding-top:8px}
+table.t tr.sec-h td{font-weight:700;padding-top:12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--accent);letter-spacing:.08em}
+.pill{display:inline-block;font-size:11.5px;border-radius:999px;padding:0 8px;background:var(--seg-tax);color:#fff;margin-left:6px}
+.tip{background:#fdf3e7;border:1px solid #f1d9b7;border-radius:12px;padding:12px 14px;font-size:13.5px;margin-top:18px}
+.tip b{color:var(--accent)}
+
+/* mobile bar */
+.mbar{display:none}
+@media(max-width:960px){
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:#fff;padding:10px 18px calc(10px + env(safe-area-inset-bottom));justify-content:space-between;align-items:center;gap:12px}
+  .mbar small{opacity:.7;display:block;font-size:11.5px;letter-spacing:.08em}
+  .mbar strong{font-family:var(--serif);font-size:22px}
+  .mbar a{background:#fff;color:var(--ink);text-decoration:none;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700}
+}
+footer{border-top:2px solid var(--ink);padding:22px 0 100px;font-size:12.5px;color:var(--muted)}
+footer p{margin:6px 0;max-width:820px}
+</style>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="mast-top"><b>稅 · 讀 本</b><span>2026/27 課稅年度|更新:2026 年 11 月</span></div>
+    <div class="hero">
+      <p class="kicker">薪俸稅計算器</p>
+      <h1>今年要交多少稅?<br>新政又幫你省了多少?</h1>
+      <p class="lede">填幾個數字,馬上知道 2026/27 的薪俸稅。我們也會用去年(2025/26)的標準替你多算一遍,看看免稅額上調是不是真的有幫到你。資料只在你的瀏覽器裡計算,不會上傳。</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <form id="f" autocomplete="off" onsubmit="return false">
+
+    <!-- 01 入息 -->
+    <section class="sec">
+      <h2><i>01</i>你的入息</h2>
+      <p class="sub">全年數字,不用扣強積金。</p>
+      <div class="card grid">
+        <label class="f full">全年總入息(HK$)
+          <span class="hint">薪金、花紅、津貼、佣金、約滿酬金等,未扣任何東西前的總數</span>
+          <input type="number" id="income" inputmode="numeric" min="0" step="1000" value="600000">
+        </label>
+        <label class="f full">可扣除的僱員開支(HK$,可留空)
+          <span class="hint">只限「完全、純粹、必須為賺取入息而招致」的開支,一般打工仔通常是 0</span>
+          <input type="number" id="expenses" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <label class="chk full"><input type="checkbox" id="housing"><span>僱主有提供住所(單位或服務式住宅)<span class="hint">會按入息的 10% 計算「租值」並加進應評稅入息。其他類型住所計法不同,本計算器暫不支援。</span></span></label>
+      </div>
+    </section>
+
+    <!-- 02 家庭 -->
+    <section class="sec">
+      <h2><i>02</i>你的家庭</h2>
+      <p class="sub">免稅額多數在這一步。不確定就先留 0。</p>
+      <div class="card grid">
+        <label class="f">婚姻狀況
+          <select id="marital">
+            <option value="single">單身 / 離異 / 喪偶</option>
+            <option value="married">已婚(申請已婚人士免稅額)</option>
+          </select>
+          <span class="hint">夫妻合併評稅:請填雙方入息合計。個別扣除上限仍按每人計,結果只作參考。</span>
+        </label>
+        <div>
+          <label class="chk"><input type="checkbox" id="disabledSelf"><span>本人合資格申請傷殘人士免稅額</span></label>
+          <label class="chk" id="rowSingleParent" style="margin-top:12px" hidden=""><input type="checkbox" id="singleParent"><span>我是單親(未婚,獨自撫養子女)<span class="hint">單親免稅額與已婚人士免稅額不能同時申請</span></span></label>
+        </div>
+
+        <label class="f">合資格子女人數
+          <span class="hint">18 歲以下,或 18–24 歲全日制就讀(最多計 9 名)</span>
+          <input type="number" id="children" inputmode="numeric" min="0" max="9" step="1" value="0">
+        </label>
+        <div class="grid full" id="rowNb" style="grid-column:1/-1" hidden="">
+          <label class="f">其中:2026/27 年度出生
+            <span class="hint">出生年度可享額外免稅額</span>
+            <input type="number" id="nb1" inputmode="numeric" min="0" step="1" value="0">
+          </label>
+          <label class="f">其中:2025/26 年度出生
+            <span class="hint">2026/27 起延長至「首兩年」,即次年也有額外免稅額*</span>
+            <input type="number" id="nb2" inputmode="numeric" min="0" step="1" value="0">
+          </label>
+        </div>
+
+        <label class="f">供養 60 歲或以上父母/祖父母(人)
+          <span class="hint">或未滿 60 歲但合資格領取傷殘津貼;需符合供養條件</span>
+          <input type="number" id="p60" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label class="f">其中同住(人)
+          <span class="hint">另可申請額外免稅額</span>
+          <input type="number" id="p60live" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label class="f">供養 55–59 歲父母/祖父母(人)
+          <input type="number" id="p55" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label class="f">其中同住(人)
+          <input type="number" id="p55live" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label class="f">供養兄弟姊妹(人)
+          <input type="number" id="siblings" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+        <label class="f">供養傷殘受養人(人)
+          <input type="number" id="disabledDep" inputmode="numeric" min="0" step="1" value="0">
+        </label>
+      </div>
+      <p class="note">* 「首兩年」按出生年度加下一個課稅年度處理,稅務局正式細則公布後請以官方為準。</p>
+    </section>
+
+    <!-- 03 扣除 -->
+    <section class="sec">
+      <h2><i>03</i>你的扣除項目</h2>
+      <p class="sub">全部可留空。超出上限的部分,計算時會自動截走。</p>
+      <div class="card grid">
+        <label class="f">強積金強制性供款(HK$)
+          <span class="hint">僱員部分,上限 $18,000。月薪 $30,000 或以上通常已達上限。</span>
+          <input type="number" id="mpf" inputmode="numeric" min="0" step="100" value="18000">
+          <button type="button" class="btn-s" id="mpfMax">填入上限 $18,000</button>
+        </label>
+        <label class="f">個人進修開支(HK$)
+          <span class="hint">與工作相關的課程,上限 $100,000</span>
+          <input type="number" id="selfEdu" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <label class="f">合資格年金及自願性強積金供款 TVC(HK$)
+          <span class="hint">兩者合計上限 $60,000</span>
+          <input type="number" id="annuity" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <label class="f">長者住宿照顧開支(HK$)
+          <span class="hint">為父母/祖父母支付的院舍費用。<b>2026/27 起上限升至 $110,000</b></span>
+          <input type="number" id="elderly" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <label class="f">自願醫保保費總額(HK$)
+          <span class="hint">每名受保人上限 $8,000</span>
+          <input type="number" id="vhisPrem" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <label class="f">受保人數
+          <input type="number" id="vhisN" inputmode="numeric" min="1" step="1" value="1">
+        </label>
+        <label class="f">輔助生育服務開支(HK$)
+          <span class="hint">需有認可證明,上限 $100,000</span>
+          <input type="number" id="ar" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <label class="f">認可慈善捐款(HK$)
+          <span class="hint">全年合計不少於 $100,並設 35% 上限</span>
+          <input type="number" id="donation" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+
+        <label class="f full">住屋扣除(二選一)
+          <select id="housingType">
+            <option value="none">沒有 / 不申請</option>
+            <option value="loan">居所貸款利息(自住物業按揭)</option>
+            <option value="rent">住宅租金</option>
+          </select>
+        </label>
+        <label class="f" id="boxLoan" hidden="">你全年實付的按揭利息(HK$)
+          <span class="hint">基本上限 $100,000;貸款利息可扣 20 個課稅年度</span>
+          <input type="number" id="hli" inputmode="numeric" min="0" step="100" value="0">
+        </label>
+        <div class="grid full" id="boxRent" style="grid-column:1/-1" hidden="">
+          <label class="f">租約下全年實付租金(HK$)
+            <span class="hint">整份租約的租金,不是你分攤的部分</span>
+            <input type="number" id="rent" inputmode="numeric" min="0" step="100" value="0">
+          </label>
+          <label class="f">租客人數
+            <input type="number" id="tenants" inputmode="numeric" min="1" step="1" value="1">
+          </label>
+          <label class="f">本年度租約涵蓋月數
+            <span class="hint">1–12。租約只覆蓋部分月份,上限會按比例縮減</span>
+            <input type="number" id="rentMonths" inputmode="numeric" min="1" max="12" step="1" value="12">
+          </label>
+        </div>
+        <label class="chk full" id="rowExtraHousing" hidden=""><input type="checkbox" id="housingExtra"><span>我符合額外 $20,000 上限的條件<span class="hint">例如與新生子女在香港連續同住不少於 6 個月(詳見稅務局指引)</span></span></label>
+      </div>
+
+      <details class="adv">
+        <summary>進階設定:2026/27 稅款寬減</summary>
+        <div class="grid">
+          <label class="f">寬減百分比(%)
+            <span class="hint">2026/27 寬減尚未公布,預設為 0。公布後可在此更新。</span>
+            <input type="number" id="redPct" inputmode="decimal" min="0" max="100" step="1" value="0">
+          </label>
+          <label class="f">寬減上限(HK$)
+            <input type="number" id="redCap" inputmode="numeric" min="0" step="500" value="0">
+          </label>
+        </div>
+      </details>
+    </section>
+  </form>
+
+  <aside class="result" id="result" aria-live="polite"></aside>
+</div>
+
+<div class="mbar"><div><small>預計 2026/27 稅款</small><strong id="mTax">—</strong></div><a href="#result">看明細 ↓</a></div>
+
+<footer>
+  <div class="wrap">
+    <p><b>免責聲明:</b>本工具僅供一般參考,不構成稅務意見,實際稅款以稅務局評稅通知書為準。規則根據稅務局《免稅額、扣除及稅率表》(PAM 61(c))及《2026-27 財政預算案》整理,規則版本:2026-11。</p>
+    <p>目前未涵蓋:個別評稅與合併評稅比較、股票期權與離職金、利得稅、個人入息課稅、暫繳稅。</p>
+    <p>版面風格參考端傳媒(Initium Media)的編輯式設計,為非官方作品,與該機構無關。</p>
+  </div>
+</footer>
+
+<script>
+/* ============ 規則配置:每年只需新增一組 ============ */
+const RULES = {
+  old: { label:"2025/26", newbornYears:1,
+    allow:{ basic:132000, married:264000, child:130000, childNew:130000,
+            parent60:50000, parent60Extra:50000, parent55:25000, parent55Extra:25000,
+            sibling:37500, singleParent:132000, disabled:75000, disabledDep:75000 },
+    ded:{ selfEdu:100000, elderly:100000, mpf:18000, vhis:8000, annuity:60000,
+          hliBasic:100000, hliExtra:20000, rentBasic:100000, rentExtra:20000,
+          ar:100000, donationRate:0.35 } },
+  new: { label:"2026/27", newbornYears:2,
+    allow:{ basic:145000, married:290000, child:140000, childNew:140000,
+            parent60:55000, parent60Extra:55000, parent55:27500, parent55Extra:27500,
+            sibling:37500, singleParent:145000, disabled:75000, disabledDep:75000 },
+    ded:{ selfEdu:100000, elderly:110000, mpf:18000, vhis:8000, annuity:60000,
+          hliBasic:100000, hliExtra:20000, rentBasic:100000, rentExtra:20000,
+          ar:100000, donationRate:0.35 } }
+};
+const PROG = { width:50000, rates:[0.02,0.06,0.10,0.14], top:0.17 };
+const STD  = { tier1Limit:5000000, r1:0.15, r2:0.16 };
+const OLD_REDUCTION = { pct:100, cap:3000 };   // 2025/26 已公布寬減
+
+/* ============ 工具 ============ */
+const $ = id => document.getElementById(id);
+const fl = x => Math.floor(x + 1e-9);
+const money = n => "HK$" + Math.round(n).toLocaleString("en-US");
+const num = id => Math.max(0, fl(parseFloat($(id).value) || 0));
+
+/* ============ 計算引擎(純函數) ============ */
+function progressiveTax(nci){
+  let rem = nci, tax = 0; const rows = [];
+  PROG.rates.forEach((r,idx)=>{
+    const a = Math.min(Math.max(rem,0), PROG.width);
+    rows.push({from: idx*PROG.width, to:(idx+1)*PROG.width, amt:a, rate:r, tax:a*r});
+    tax += a*r; rem -= a;
+  });
+  const a = Math.max(rem,0);
+  rows.push({from:PROG.rates.length*PROG.width, to:null, amt:a, rate:PROG.top, tax:a*PROG.top});
+  tax += a*PROG.top;
+  return { tax: fl(tax), rows };
+}
+function standardTax(ni){
+  const a = Math.min(ni, STD.tier1Limit), b = Math.max(ni - STD.tier1Limit, 0);
+  return fl(a*STD.r1 + b*STD.r2);
+}
+
+function calc(i, R, red){
+  const A = R.allow, D = R.ded;
+  const exp = Math.min(i.expenses, i.income);
+  const rv  = i.housing ? fl((i.income - exp) * 0.10) : 0;
+  const nai = i.income - exp + rv;                         // 應評稅入息
+
+  /* 免稅額 */
+  const ch  = Math.min(i.children, 9);
+  const nb1 = Math.min(i.nb1, ch), nb2 = Math.min(i.nb2, ch - nb1);
+  const nbCount = R.newbornYears === 2 ? nb1 + nb2 : nb1;
+  const p60l = Math.min(i.p60live, i.p60), p55l = Math.min(i.p55live, i.p55);
+  const spOK = !i.married && ch > 0 && i.singleParent;
+  const allowList = [
+    {k:"basic",  label: i.married ? "已婚人士免稅額" : "基本免稅額", v: i.married ? A.married : A.basic},
+    {k:"sp",     label:"單親免稅額", v: spOK ? A.singleParent : 0},
+    {k:"dis",    label:"傷殘人士免稅額", v: i.disabledSelf ? A.disabled : 0},
+    {k:"child",  label:`子女免稅額 × ${ch}`, v: ch * A.child},
+    {k:"nb",     label:`新生子女額外免稅額 × ${nbCount}`, v: nbCount * A.childNew},
+    {k:"p60",    label:`供養 60+ 父母/祖父母 × ${i.p60}`, v: i.p60 * A.parent60},
+    {k:"p60x",   label:`同住額外免稅額(60+)× ${p60l}`, v: p60l * A.parent60Extra},
+    {k:"p55",    label:`供養 55–59 歲父母/祖父母 × ${i.p55}`, v: i.p55 * A.parent55},
+    {k:"p55x",   label:`同住額外免稅額(55–59)× ${p55l}`, v: p55l * A.parent55Extra},
+    {k:"sib",    label:`供養兄弟姊妹 × ${i.siblings}`, v: i.siblings * A.sibling},
+    {k:"disDep", label:`傷殘受養人 × ${i.disabledDep}`, v: i.disabledDep * A.disabledDep},
+  ].filter(x => x.v > 0);
+  const allowTotal = allowList.reduce((s,x)=>s+x.v, 0);
+
+  /* 扣除 */
+  const ded = [];
+  const add = (label, v) => { if (v > 0) ded.push({label, v}); };
+  add("強積金強制性供款", Math.min(i.mpf, D.mpf));
+  add("個人進修開支", Math.min(i.selfEdu, D.selfEdu));
+  add("年金及 TVC 供款", Math.min(i.annuity, D.annuity));
+  add("長者住宿照顧開支", Math.min(i.elderly, D.elderly));
+  if (i.vhisPrem > 0) add("自願醫保保費", Math.min(i.vhisPrem, D.vhis * Math.max(1, i.vhisN)));
+  add("輔助生育服務開支", Math.min(i.ar, D.ar));
+  if (i.housingType === "loan"){
+    add("居所貸款利息", Math.min(i.hli, D.hliBasic + (i.housingExtra ? D.hliExtra : 0)));
+  } else if (i.housingType === "rent"){
+    const ten = Math.max(1, i.tenants), mo = Math.min(12, Math.max(1, i.rentMonths));
+    const ceil = (D.rentBasic + (i.housingExtra ? D.rentExtra : 0)) * mo / 12 / ten;
+    add("住宅租金", fl(Math.min(i.rent / ten, ceil)));
+  }
+  const donCap = fl(D.donationRate * nai);
+  if (i.donation >= 100) add("認可慈善捐款(上限 " + money(donCap) + ")", Math.min(i.donation, donCap));
+  const dedTotal = ded.reduce((s,x)=>s+x.v, 0);
+
+  const ni  = Math.max(0, nai - dedTotal);          // 入息淨額
+  const nci = Math.max(0, ni - allowTotal);         // 應課稅入息實額
+  const prog = progressiveTax(nci);
+  const std  = standardTax(ni);
+  const tax  = Math.min(prog.tax, std);
+  const used = prog.tax <= std ? "prog" : "std";
+  const reduction = fl(Math.min(tax * (red.pct/100), red.cap));
+  return { exp, rv, nai, allowList, allowTotal, ded, dedTotal, ni, nci,
+           progRows: prog.rows, progTax: prog.tax, stdTax: std, tax, used,
+           reduction, final: tax - reduction };
+}
+
+/* ============ 新政紅利:逐項歸因 ============ */
+const STEPS = [
+  {label:"基本 / 已婚 / 單親免稅額上調", keys:["allow.basic","allow.married","allow.singleParent"]},
+  {label:"子女免稅額上調(含新生子女延長至兩年)", keys:["allow.child","allow.childNew","newbornYears"]},
+  {label:"供養父母/祖父母免稅額上調", keys:["allow.parent60","allow.parent60Extra","allow.parent55","allow.parent55Extra"]},
+  {label:"長者住宿照顧開支扣除上限上調", keys:["ded.elderly"]},
+];
+const getP = (o,p)=>p.split(".").reduce((a,k)=>a[k],o);
+const setP = (o,p,v)=>{const ks=p.split("."),l=ks.pop();ks.reduce((a,k)=>a[k],o)[l]=v;};
+function dividend(i){
+  const oldR = calc(i, RULES.old, {pct:0,cap:0});
+  const newR = calc(i, RULES.new, {pct:0,cap:0});
+  const hybrid = JSON.parse(JSON.stringify(RULES.old));
+  let prev = oldR.tax; const parts = [];
+  STEPS.forEach(s=>{
+    s.keys.forEach(k=>setP(hybrid,k,getP(RULES.new,k)));
+    const t = calc(i, hybrid, {pct:0,cap:0}).tax;
+    parts.push({label:s.label, save: prev - t}); prev = t;
+  });
+  return { oldR, newR, saving: oldR.tax - newR.tax, parts: parts.filter(p=>p.save>0) };
+}
+
+/* ============ 讀取輸入 ============ */
+function read(){
+  return {
+    income:num("income"), expenses:num("expenses"), housing:$("housing").checked,
+    married:$("marital").value==="married",
+    singleParent:$("singleParent").checked, disabledSelf:$("disabledSelf").checked,
+    children:num("children"), nb1:num("nb1"), nb2:num("nb2"),
+    p60:num("p60"), p60live:num("p60live"), p55:num("p55"), p55live:num("p55live"),
+    siblings:num("siblings"), disabledDep:num("disabledDep"),
+    mpf:num("mpf"), selfEdu:num("selfEdu"), annuity:num("annuity"), elderly:num("elderly"),
+    vhisPrem:num("vhisPrem"), vhisN:num("vhisN"), ar:num("ar"), donation:num("donation"),
+    housingType:$("housingType").value, hli:num("hli"), rent:num("rent"),
+    tenants:num("tenants"), rentMonths:num("rentMonths"), housingExtra:$("housingExtra").checked
+  };
+}
+
+/* ============ 畫面 ============ */
+function syncUI(i){
+  $("rowSingleParent").hidden = !(!i.married && i.children>0);
+  $("rowNb").hidden = i.children===0;
+  $("boxLoan").hidden = i.housingType!=="loan";
+  $("boxRent").hidden = i.housingType!=="rent";
+  $("rowExtraHousing").hidden = i.housingType==="none";
+  $("nb1").max = i.children; $("nb2").max = Math.max(0,i.children - Math.min(i.nb1,i.children));
+  $("p60live").max = i.p60; $("p55live").max = i.p55;
+}
+
+function badgeHTML(dv, i){
+  const o = dv.oldR, n = dv.newR;
+  const oldNet = o.tax - Math.min(o.tax, OLD_REDUCTION.cap);
+  const redNew = fl(Math.min(n.tax * (parseFloat($("redPct").value)||0)/100, num("redCap")));
+  const newNet = n.tax - redNew;
+  const compare = `<p class="s">以你的資料,按 2025/26 標準計是 <b>${money(o.tax)}</b>,按 2026/27 標準是 <b>${money(n.tax)}</b>(兩者均未計稅款寬減)。</p>`;
+  const warn = `<p class="warn">⚠ 去年另有稅款寬減(100%,上限 $3,000),今年寬減尚未公布。計入寬減後,2025/26 實付 ${money(oldNet)},2026/27 目前計為 ${money(newNet)}${newNet>oldNet?",實付金額可能比去年多":""}。</p>`;
+
+  if (n.tax === 0 && o.tax === 0)
+    return `<div class="badge neutral"><span class="tag">新政對比</span><p class="t">以你目前的資料,兩個年度都<b>毋須繳稅</b>。</p></div>`;
+  if (dv.saving > 0){
+    const max = Math.max(...dv.parts.map(p=>p.save));
+    const list = dv.parts.map(p=>`<li><span>${p.label}</span><span>− ${money(p.save)}</span><div class="bar"><span style="width:${Math.round(p.save/max*100)}%"></span></div></li>`).join("");
+    return `<div class="badge"><span class="tag">2026/27 新政紅利</span>
+      <p class="t">受惠於 2026/27 免稅額上調,你比去年少交 <b>${money(dv.saving)}</b> 稅款</p>
+      ${compare}<ul class="brk">${list}</ul>${warn}</div>`;
+  }
+  if (n.used==="std")
+    return `<div class="badge neutral"><span class="tag">新政對比</span>
+      <p class="t">你的稅款按<b>標準稅率</b>計算,免稅額上調對你沒有影響,兩個年度稅款相同。</p>${compare}${warn}</div>`;
+  return `<div class="badge neutral"><span class="tag">新政對比</span>
+    <p class="t">你的情況沒有用到今年上調的項目,兩個年度稅款相同。</p>${compare}${warn}</div>`;
+}
+
+function render(){
+  let i = read(); syncUI(i);
+  const red = { pct: Math.min(100, parseFloat($("redPct").value)||0), cap: num("redCap") };
+  const N = calc(i, RULES.new, red);
+  const dv = dividend(i);
+
+  /* 省稅小提示:TVC / 年金還有多少空間 */
+  let tip = "";
+  const room = Math.max(0, RULES.new.ded.annuity - Math.min(i.annuity, RULES.new.ded.annuity));
+  if (room > 0 && N.tax > 0 && N.used === "prog"){
+    const t2 = calc({...i, annuity: RULES.new.ded.annuity}, RULES.new, {pct:0,cap:0}).tax;
+    const s = N.tax - t2;
+    if (s > 0) tip = `<div class="tip">💡 <b>省稅小提示</b><br>你的年金/TVC 扣除還有 <b>${money(room)}</b> 空間。填滿上限預計再省約 <b>${money(s)}</b> 稅款(約每 $100 供款省 $${(s/room*100).toFixed(0)})。</div>`;
+  }
+
+  /* 堆疊條 */
+  const base = Math.max(N.nai,1);
+  const allowUsed = Math.min(N.allowTotal, N.ni);
+  const pct = x => (x/base*100).toFixed(2)+"%";
+  const stack = `<div class="stack"><span style="width:${pct(N.dedTotal)};background:var(--seg-ded)"></span><span style="width:${pct(allowUsed)};background:var(--seg-allow)"></span><span style="width:${pct(N.nci)};background:var(--seg-tax)"></span></div>
+    <div class="legend"><span><i style="background:var(--seg-ded)"></i>扣除 ${money(N.dedTotal)}</span><span><i style="background:var(--seg-allow)"></i>免稅額 ${money(allowUsed)}</span><span><i style="background:var(--seg-tax)"></i>應課稅 ${money(N.nci)}</span></div>`;
+
+  /* 明細表 */
+  const rows = [];
+  rows.push(`<tr><td>全年總入息</td><td>${money(i.income)}</td></tr>`);
+  if (N.exp) rows.push(`<tr><td>減:僱員開支</td><td>− ${money(N.exp)}</td></tr>`);
+  if (N.rv)  rows.push(`<tr><td>加:房屋福利租值(10%)</td><td>${money(N.rv)}</td></tr>`);
+  rows.push(`<tr class="tot"><td>應評稅入息</td><td>${money(N.nai)}</td></tr>`);
+  rows.push(`<tr class="sec-h"><td colspan="2">扣除</td></tr>`);
+  if (!N.ded.length) rows.push(`<tr class="sub"><td>沒有</td><td>—</td></tr>`);
+  N.ded.forEach(d=>rows.push(`<tr class="sub"><td>${d.label}</td><td>− ${money(d.v)}</td></tr>`));
+  rows.push(`<tr class="tot"><td>入息淨額</td><td>${money(N.ni)}</td></tr>`);
+  rows.push(`<tr class="sec-h"><td colspan="2">免稅額</td></tr>`);
+  N.allowList.forEach(a=>rows.push(`<tr class="sub"><td>${a.label}</td><td>− ${money(a.v)}</td></tr>`));
+  rows.push(`<tr class="tot"><td>應課稅入息實額</td><td>${money(N.nci)}</td></tr>`);
+
+  /* 稅階 */
+  const bandRows = N.progRows.filter(r=>r.amt>0).map(r=>{
+    const range = r.to ? `${r.from.toLocaleString("en-US")}–${r.to.toLocaleString("en-US")}` : `${r.from.toLocaleString("en-US")} 以上`;
+    return `<tr><td>${range}<span class="hint"> × ${(r.rate*100).toFixed(0)}%</span></td><td>${money(r.tax)}</td></tr>`;
+  }).join("") || `<tr class="sub"><td>沒有應課稅入息</td><td>—</td></tr>`;
+
+  const effRate = i.income>0 ? (N.final/i.income*100).toFixed(2) : "0.00";
+
+  $("result").innerHTML = `
+    <p class="r-label">預計 2026/27 應繳薪俸稅</p>
+    <p class="r-big">${money(N.final)}</p>
+    <p class="r-meta">佔總入息 ${effRate}%${N.reduction>0?`|已扣稅款寬減 ${money(N.reduction)}`:"|未計稅款寬減"}</p>
+    ${badgeHTML(dv,i)}
+    <h3>你的收入去了哪裡</h3>${stack}
+    <h3>兩種計稅方法,取較低者</h3>
+    <table class="t">
+      <tr><td>累進稅率(扣除免稅額後)${N.used==="prog"?'<span class="pill">採用</span>':""}</td><td>${money(N.progTax)}</td></tr>
+      <tr><td>標準稅率(入息淨額 15% / 16%)${N.used==="std"?'<span class="pill">採用</span>':""}</td><td>${money(N.stdTax)}</td></tr>
+      ${N.reduction>0?`<tr><td>稅款寬減</td><td>− ${money(N.reduction)}</td></tr>`:""}
+      <tr class="tot"><td>應繳稅款</td><td>${money(N.final)}</td></tr>
+    </table>
+    <h3>計算明細</h3><table class="t">${rows.join("")}</table>
+    <h3>累進稅階分佈</h3><table class="t">${bandRows}</table>
+    ${tip}
+    <p class="note">實際稅款以稅務局評稅為準。金額一律取整至元。</p>`;
+  $("mTax").textContent = money(N.final);
+}
+
+/* ============ 事件 ============ */
+$("f").addEventListener("input", render);
+$("f").addEventListener("change", render);
+$("mpfMax").addEventListener("click", ()=>{ $("mpf").value = 18000; render(); });
+render();
+</script>
+
+
+</body></html>
